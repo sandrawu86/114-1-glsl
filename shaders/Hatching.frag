@@ -16,12 +16,19 @@ uniform sampler2D u_tex4;
 uniform sampler2D u_tex5;
 uniform sampler2D u_tex6;
 
+// 可調整的密度參數，數字越大越密
+#define HATCH_DENSITY 12.
+// 可調整的對比度參數，1.0為原始，>1.0為對比加大
+#define CONTRAST 1.8
 void main()
 {
     vec2 uv=gl_FragCoord.xy/u_resolution.xy;
-    vec2 vUv=fract(6.*uv);//key
+    vec2 vUv=fract(HATCH_DENSITY*uv);//key
     // uv.x*=u_resolution.x/u_resolution.y;
     float shading=texture2D(u_tex0,uv).g;//取MonaLisa綠色版作為明亮值
+    // 對比度調整
+    shading = (shading - 0.5) * CONTRAST + 0.5;
+    shading = clamp(shading, 0.0, 1.0);
     
     vec4 c;
     float step=1./6.;

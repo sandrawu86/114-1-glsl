@@ -21,19 +21,42 @@
 </head>
 
 <body>
-  <canvas id="glslCanvas" data-fragment-url="shaders/Hatching.frag" width="800" height="600"
-    data-textures="data/MonaLisa.jpg, data/hatch_0.jpg, data/hatch_1.jpg, data/hatch_2.jpg, data/hatch_3.jpg, data/hatch_4.jpg, data/hatch_5.jpg"></canvas>
+  <canvas id="glslCanvas" data-fragment-url="shaders/Hatching.frag"
+    data-textures="data/Copilot_20250923_012241.png, data/0.png, data/1.png, data/2.png, data/3.png, data/4.png, data/5.png"></canvas>
 </body>
 <script>
   var canvas = document.getElementById("glslCanvas");
   var sandbox = new GlslCanvas(canvas);
-  var texCounter = 0;
-  var sandbox_content = "";
-  var sandbox_title = "";
-  var sandbox_author = "";
-  var sandbox_thumbnail = "";
-  canvas.style.width = '100%';
-  canvas.style.height = '100%';
+  // 取得 data-textures 的第一張圖作為主圖
+  var mainImgPath = canvas.getAttribute('data-textures').split(',')[0].trim();
+  var img = new window.Image();
+  function resizeCanvasToImage() {
+    var aspect = img.width / img.height;
+    var maxW = window.innerWidth * 0.9;
+    var maxH = window.innerHeight * 0.9;
+    var w = maxW, h = maxW / aspect;
+    if (h > maxH) {
+      h = maxH;
+      w = h * aspect;
+    }
+    // 設定 canvas 實際解析度等於顯示大小，確保細緻
+    canvas.width = Math.round(w);
+    canvas.height = Math.round(h);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    canvas.style.display = 'block';
+    canvas.style.position = 'absolute';
+    canvas.style.top = '50%';
+    canvas.style.left = '50%';
+    canvas.style.transform = 'translate(-50%, -50%)';
+  }
+  img.onload = function() {
+    resizeCanvasToImage();
+  };
+  window.addEventListener('resize', function() {
+    if (img.width > 0 && img.height > 0) resizeCanvasToImage();
+  });
+  img.src = mainImgPath;
 </script>
 
 </html>
